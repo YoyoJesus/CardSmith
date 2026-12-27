@@ -9,6 +9,24 @@ function createStore() {
   const { subscribe, set, update } =
     writable<BusinessCardData>(loadFromStorage());
 
+  function saveToStorage(data: BusinessCardData): void {
+    if (typeof window === "undefined") return;
+    try {
+      sessionStorage.setItem("cardSmithData", JSON.stringify(data));
+    } catch {
+      // Storage may be blocked or full; keep the in-memory card usable.
+    }
+  }
+
+  function removeFromStorage(): void {
+    if (typeof window === "undefined") return;
+    try {
+      sessionStorage.removeItem("cardSmithData");
+    } catch {
+      // Storage may be blocked; keep the in-memory card reset.
+    }
+  }
+
   function loadFromStorage(): BusinessCardData {
     if (typeof window === "undefined") return { ...defaultData };
     try {
@@ -21,24 +39,18 @@ function createStore() {
   return {
     subscribe,
     set: (data: BusinessCardData) => {
-      if (typeof window !== "undefined") {
-        sessionStorage.setItem("cardSmithData", JSON.stringify(data));
-      }
+      saveToStorage(data);
       set(data);
     },
     update: (fn: (data: BusinessCardData) => BusinessCardData) => {
       update((data) => {
         const next = fn(data);
-        if (typeof window !== "undefined") {
-          sessionStorage.setItem("cardSmithData", JSON.stringify(next));
-        }
+        saveToStorage(next);
         return next;
       });
     },
     reset: () => {
-      if (typeof window !== "undefined") {
-        sessionStorage.removeItem("cardSmithData");
-      }
+      removeFromStorage();
       set({ ...defaultData });
     },
   };
