@@ -1,3 +1,4 @@
+import { _resolveAssets } from "@myriaddreamin/typst.ts/dist/esm/options.init.mjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const typstMock = vi.hoisted(() => ({
@@ -12,6 +13,7 @@ const typstMock = vi.hoisted(() => ({
 }));
 
 vi.mock("@myriaddreamin/typst.ts", () => ({
+  loadFonts: vi.fn(),
   $typst: {
     pdf: typstMock.pdf,
     svg: typstMock.svg,
@@ -19,6 +21,14 @@ vi.mock("@myriaddreamin/typst.ts", () => ({
     setRendererInitOptions: typstMock.setRendererInitOptions,
   },
 }));
+
+it("hosts every font typst.ts loads by default", async () => {
+  const { fontAssets } = await import("./pdf-compiler");
+  const hosted = Object.keys(import.meta.glob("/static/fonts/*.{otf,ttf}")).map(
+    (path) => path.replace("/static", ""),
+  );
+  expect(_resolveAssets(fontAssets).sort()).toEqual(hosted.sort());
+});
 
 describe("initCompiler", () => {
   beforeEach(() => {

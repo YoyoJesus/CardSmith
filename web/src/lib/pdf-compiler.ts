@@ -1,5 +1,12 @@
-import { $typst } from "@myriaddreamin/typst.ts";
+import { $typst, loadFonts } from "@myriaddreamin/typst.ts";
+import type { LoadRemoteAssetsOptions } from "@myriaddreamin/typst.ts/dist/esm/options.init.mjs";
 import { downloadBlob } from "./download";
+
+// typst.ts downloads its default fonts from a CDN unless told where to find them.
+export const fontAssets: LoadRemoteAssetsOptions = {
+  assets: ["text"],
+  assetUrlPrefix: "/fonts/",
+};
 
 let initPromise: Promise<void> | null = null;
 let initialized = false;
@@ -22,6 +29,7 @@ export async function initCompiler(): Promise<void> {
     try {
       $typst.setCompilerInitOptions({
         getModule: () => fetchWasm("/typst_ts_web_compiler_bg.wasm"),
+        beforeBuild: [loadFonts([], fontAssets)],
       });
       $typst.setRendererInitOptions({
         getModule: () => fetchWasm("/typst_ts_renderer_bg.wasm"),

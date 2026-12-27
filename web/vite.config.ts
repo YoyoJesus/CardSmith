@@ -20,8 +20,7 @@ export default defineConfig({
           "script-src": ["self", "wasm-unsafe-eval", "unsafe-eval"],
           "style-src": ["self", "unsafe-inline"],
           "img-src": ["self", "blob:", "data:"],
-          // typst.ts downloads its default fonts from jsDelivr.
-          "connect-src": ["self", "https://cdn.jsdelivr.net"],
+          "connect-src": ["self"],
           "font-src": ["self"],
           "object-src": ["none"],
           "base-uri": ["self"],

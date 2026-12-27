@@ -14,7 +14,7 @@ CardSmith is a browser-based business card designer with a live preview and expo
 
 CardSmith is a static SvelteKit application. Card fields are compiled in the browser and saved to that tab's `sessionStorage` when available. If storage is blocked or full, you can still edit, reset and export the card. Only changes that were saved can be restored after a reload.
 
-The Typst compiler downloads its standard fonts from jsDelivr when it starts. Those requests do not include card data.
+The app serves its own fonts from `web/static/fonts/`, under the licenses in [LICENSE.txt](web/static/fonts/LICENSE.txt). Nothing is loaded from a CDN.
 
 The only value kept in `localStorage` is whether you hid the footer. It holds no card data.
 
