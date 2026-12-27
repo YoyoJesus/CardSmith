@@ -10,6 +10,8 @@ export default defineConfig({
     tailwindcss(),
     sveltekit({
       adapter: adapter(),
+      // One route needs all of the code, so chunks would only add round trips before the form works.
+      output: { bundleStrategy: "single" },
       // Emitted as a <meta> tag with a hash for SvelteKit's inline bootstrap script. frame-ancestors cannot be set from
       // a meta tag, so vercel.json sends it as a header.
       csp: {

@@ -21,6 +21,7 @@
 	let isCompiling = $state(false);
 	let isDownloading = $state(false);
 	let compilerReady = $state(false);
+	let hydrated = $state(false);
 	let activeTab = $state('info');
 	let showCode = $state(false);
 	let compileRequest = 0;
@@ -30,6 +31,7 @@
 	const typstCode = $derived(generateTypstCode($cardStore));
 
 	onMount(() => {
+		hydrated = true;
 		footerStore.loadFromStorage();
 		void initializeCompiler();
 	});
@@ -40,16 +42,16 @@
 		try {
 			await initCompiler();
 			compilerReady = true;
-			scheduleCompile();
+			scheduleCompile(0);
 		} catch (err) {
 			compileError = `Compiler failed to load: ${err instanceof Error ? err.message : String(err)}`;
 		}
 	}
 
-	function scheduleCompile() {
+	function scheduleCompile(delay = 350) {
 		clearTimeout(debounceTimer);
 		const request = ++compileRequest;
-		debounceTimer = setTimeout(() => doCompile(request), 350);
+		debounceTimer = setTimeout(() => doCompile(request), delay);
 	}
 
 	async function doCompile(request: number) {
@@ -103,9 +105,10 @@
 
 <!--
 	Locked to the viewport from lg up so the page itself never scrolls: the two panels scroll inside main. Below lg
-	the panels stack and the page scrolls normally.
+	the panels stack and the page scrolls normally. The page is prerendered, so it stays inert until hydration makes the
+	controls work; otherwise early typing would be lost.
 -->
-<div class="flex min-h-screen flex-col bg-gray-100 lg:h-screen lg:overflow-hidden">
+<div class="flex min-h-screen flex-col bg-gray-100 lg:h-screen lg:overflow-hidden" inert={!hydrated}>
 	<AppHeader
 		bind:showCode
 		{isDownloading}
