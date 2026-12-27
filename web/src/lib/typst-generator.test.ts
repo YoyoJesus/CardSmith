@@ -91,6 +91,28 @@ describe("generateTypstCode", () => {
     expect(output).not.toContain("panic(1)");
   });
 
+  it.each([
+    {},
+    { primaryColor: "FFE08A", textColor: "ffffff", bgColor: "1b1b1b" },
+  ])("uses the chosen background color for header text (%o)", (colors) => {
+    const output = generateTypstCode(
+      card({
+        ...colors,
+        layout: "header",
+        name: "Morgan Example",
+        title: "Network Student",
+        company: "Example Lab",
+      }),
+    );
+
+    expect(output).toContain(
+      '#text(15pt, weight: "bold", fill: bg-color, "Morgan Example")',
+    );
+    expect(output).toContain(
+      '#text(8pt, fill: bg-color, "Network Student · Example Lab")',
+    );
+  });
+
   it.each(["bar", "classic", "centered", "header"] as const)(
     "generates the %s layout",
     (layout) => {

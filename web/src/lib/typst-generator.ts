@@ -156,7 +156,7 @@ function layoutHeader(
   #text(15pt, weight: "bold", fill: bg-color, ${typstString(data.name)})
   #linebreak()
   #v(-0.3em)
-  #text(8pt, fill: rgb(230, 230, 255), ${typstString(titleLine(data))})
+  #text(8pt, fill: bg-color, ${typstString(titleLine(data))})
 ]
 #block(width: 100%, inset: (left: 0.2in, right: 0.2in, top: 0.12in, bottom: 0.1in))[
 ${contactBlock(data, "7pt")}
