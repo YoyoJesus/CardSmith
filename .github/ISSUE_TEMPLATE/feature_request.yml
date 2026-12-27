@@ -3,6 +3,7 @@ description: Suggest an improvement to CardSmith
 title: "[Feature]: "
 labels:
   - enhancement
+  - needs-triage
 body:
   - type: textarea
     id: problem
