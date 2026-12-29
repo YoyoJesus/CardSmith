@@ -97,16 +97,17 @@ function layoutClassic(
 ): string {
   return `
 #set page(width: ${dims.width}, height: ${dims.height},
-  margin: (left: 0.25in, right: 0.25in, top: 0.18in, bottom: 0.18in),
+  margin: (left: 0.25in, right: 0.25in, top: 0.14in, bottom: 0.14in),
   fill: bg-color)
 
 #text(15pt, weight: "bold", fill: primary-color, ${typstString(data.name)})
 #linebreak()
 #v(-0.25em)
 #text(8.5pt, fill: primary-color, ${typstString(titleLine(data))})
-#v(0.1in)
+#v(0.07in)
 #line(length: 100%, stroke: 0.5pt + primary-color)
-#v(0.06in)
+#v(0.04in)
+#set par(leading: 0.4em)
 ${contactBlock(data, "7pt")}`;
 }
 
