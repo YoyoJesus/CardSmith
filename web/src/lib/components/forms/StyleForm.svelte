@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { BusinessCardData, CardLayout, CardSize } from '#lib/types.ts';
+	import { normalizeHexColor } from '#lib/hex-color.ts';
 
 	let {
 		data,
@@ -28,6 +29,21 @@
 		{ key: 'textColor', label: 'Text' },
 		{ key: 'bgColor', label: 'Background' },
 	] as const;
+
+	type ColorKey = (typeof colors)[number]['key'];
+	let drafts = $state<Partial<Record<ColorKey, string>>>({});
+	let invalid = $state<Partial<Record<ColorKey, boolean>>>({});
+
+	function setColor(key: ColorKey, input: string) {
+		const normalized = normalizeHexColor(input);
+		if (normalized !== undefined) {
+			drafts[key] = undefined;
+			invalid[key] = false;
+			update(key, normalized);
+		} else {
+			drafts[key] = input;
+		}
+	}
 </script>
 
 <div class="editor-form">
@@ -86,27 +102,34 @@
 		<h3 id={`${uid}-colors`} class="editor-subheading">Colors</h3>
 		<div class="flex flex-col gap-3">
 			{#each colors as color (color.key)}
-				<div class="flex items-center gap-3">
-					<label for={`${uid}-${color.key}-picker`} class="flex-1 text-sm text-gray-700">{color.label}</label>
-					<input
-						id={`${uid}-${color.key}-picker`}
-						aria-label={`${color.label} color picker`}
-						type="color"
-						value={'#' + data[color.key]}
-						oninput={(e) => update(color.key, e.currentTarget.value.replace('#', ''))}
-						class="h-8 w-8 cursor-pointer rounded-md border border-gray-300 bg-white p-0.5"
-					/>
-					<input
-						aria-label={`${color.label} hex value`}
-						value={data[color.key]}
-						oninput={(e) => {
-							const v = e.currentTarget.value.replace('#', '');
-							if (/^[0-9a-fA-F]{6}$/.test(v)) update(color.key, v);
-						}}
-						maxlength={7}
-						class="w-24! font-mono text-xs"
-						placeholder="rrggbb"
-					/>
+				<div>
+					<div class="flex items-center gap-3">
+						<label for={`${uid}-${color.key}-picker`} class="flex-1 text-sm text-gray-700">{color.label}</label>
+						<input
+							id={`${uid}-${color.key}-picker`}
+							aria-label={`${color.label} color picker`}
+							type="color"
+							value={'#' + data[color.key]}
+							oninput={(e) => setColor(color.key, e.currentTarget.value)}
+							class="h-8 w-8 cursor-pointer rounded-md border border-gray-300 bg-white p-0.5"
+						/>
+						<input
+							aria-label={`${color.label} hex value`}
+							value={drafts[color.key] ?? data[color.key]}
+							aria-invalid={invalid[color.key] || undefined}
+							aria-describedby={invalid[color.key] ? `${uid}-${color.key}-error` : undefined}
+							oninput={(e) => setColor(color.key, e.currentTarget.value)}
+							onblur={(e) => {
+								invalid[color.key] = normalizeHexColor(e.currentTarget.value) === undefined;
+							}}
+							maxlength={7}
+							class="w-24! font-mono text-xs"
+							placeholder="rrggbb"
+						/>
+					</div>
+					<p id={`${uid}-${color.key}-error`} aria-live="polite" class="text-right text-xs text-red-700">
+						{invalid[color.key] ? 'Enter six hex digits (e.g. 22327F), optionally starting with #.' : ''}
+					</p>
 				</div>
 			{/each}
 		</div>
