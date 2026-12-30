@@ -29,6 +29,13 @@ function titleLine(data: BusinessCardData): string {
   return [data.title, data.company].filter(Boolean).join(" · ");
 }
 
+function matchesSite(hostname: string, host: string): boolean {
+  if (hostname === host) return true;
+  if (!hostname.endsWith(`.${host}`)) return false;
+  const subdomain = hostname.slice(0, -host.length - 1);
+  return subdomain.split(".").every((label) => /^[a-z0-9-]+$/i.test(label));
+}
+
 function socialUsername(
   value: string,
   hosts: string[],
@@ -37,17 +44,16 @@ function socialUsername(
   let text = value.trim();
   if (/^https?:\/\/?/i.test(text)) text = text.replace(/^https?:\/\/?/i, "");
   if (/^www\./i.test(text)) text = text.replace(/^www\./i, "");
-  const rest = text.toLowerCase();
-  let matched = false;
-  for (const host of hosts) {
-    if (rest === host || rest.startsWith(host + "/")) {
-      text = text.slice(host.length).replace(/^\/+/, "");
-      matched = true;
-      break;
+  const end = text.search(/[/?#]/);
+  const hostname = (end === -1 ? text : text.slice(0, end)).toLowerCase();
+  const matched = hosts.some((host) => matchesSite(hostname, host));
+  if (matched) {
+    text = (end === -1 ? "" : text.slice(end))
+      .split(/[?#]/, 1)[0]
+      .replace(/^\/+/, "");
+    if (pathPrefix && text.toLowerCase().startsWith(pathPrefix)) {
+      text = text.slice(pathPrefix.length);
     }
-  }
-  if (matched && pathPrefix && text.toLowerCase().startsWith(pathPrefix)) {
-    text = text.slice(pathPrefix.length);
   }
   if (text.startsWith("@")) text = text.slice(1);
   return text.replace(/\/+$/, "");
@@ -70,21 +76,27 @@ function contactItems(data: BusinessCardData): string[] {
   }
   if (data.linkedin) {
     const linkedin = socialUsername(data.linkedin, ["linkedin.com"], "in/");
-    items.push(
-      `link(${typstString(`https://linkedin.com/in/${linkedin}`)}, ${typstString(`linkedin.com/in/${linkedin}`)})`,
-    );
+    if (linkedin) {
+      items.push(
+        `link(${typstString(`https://linkedin.com/in/${linkedin}`)}, ${typstString(`linkedin.com/in/${linkedin}`)})`,
+      );
+    }
   }
   if (data.github) {
     const github = socialUsername(data.github, ["github.com"]);
-    items.push(
-      `link(${typstString(`https://github.com/${github}`)}, ${typstString(`github.com/${github}`)})`,
-    );
+    if (github) {
+      items.push(
+        `link(${typstString(`https://github.com/${github}`)}, ${typstString(`github.com/${github}`)})`,
+      );
+    }
   }
   if (data.twitter) {
     const twitter = socialUsername(data.twitter, ["x.com", "twitter.com"]);
-    items.push(
-      `link(${typstString(`https://x.com/${twitter}`)}, ${typstString(`x.com/${twitter}`)})`,
-    );
+    if (twitter) {
+      items.push(
+        `link(${typstString(`https://x.com/${twitter}`)}, ${typstString(`x.com/${twitter}`)})`,
+      );
+    }
   }
   if (data.location) items.push(typstString(data.location));
   return items;
