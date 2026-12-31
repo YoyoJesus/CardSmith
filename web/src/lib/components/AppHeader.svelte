@@ -5,6 +5,7 @@
 
 	let {
 		showCode = $bindable(),
+		hydrated,
 		isDownloading,
 		compilerReady,
 		onDownload,
@@ -12,6 +13,7 @@
 		onReset,
 	}: {
 		showCode: boolean;
+		hydrated: boolean;
 		isDownloading: boolean;
 		compilerReady: boolean;
 		onDownload: () => void;
@@ -104,8 +106,14 @@
 <header class="relative z-30 bg-white shadow-sm">
 	<div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
 		<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-			<h1 class="text-xl font-bold text-gray-900 lg:text-2xl">CardSmith</h1>
-			<div class="relative ml-auto flex items-center gap-2 max-sm:w-full max-sm:flex-wrap">
+			<div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+				<div>
+					<p class="text-sm font-semibold text-blue-800">CardSmith</p>
+					<h1 class="text-lg font-bold text-gray-900 lg:text-xl">Free business card maker</h1>
+				</div>
+				<a href="#how-it-works" class="rounded-sm text-sm text-blue-700 underline underline-offset-4">How it works</a>
+			</div>
+			<div class="relative ml-auto flex items-center gap-2 max-sm:w-full max-sm:flex-wrap" inert={!hydrated}>
 				<div class="flex rounded-md bg-gray-200 p-0.5" role="group" aria-label="Right panel view">
 					<button
 						class="segment text-sm {showCode
