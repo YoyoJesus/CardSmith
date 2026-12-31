@@ -2,6 +2,8 @@
 
 CardSmith is a browser-based business card designer with a live preview and exports for print-ready PDF and editable Typst source.
 
+[Open CardSmith](https://card.toolsmith.online/)
+
 ## Features
 
 - Build business cards with contact details and social profiles.
