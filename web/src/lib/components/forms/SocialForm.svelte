@@ -27,8 +27,8 @@
 		<div class="editor-grid">
 			{#each profiles as profile, i (profile.key)}
 				<div class:editor-span={i === profiles.length - 1}>
-					<label for={`${uid}-${profile.key}`} class="lbl"
-						>{profile.label} <span class="optional">(optional)</span></label
+					<label for={`${uid}-${profile.key}`}
+						>{profile.label} <span class="font-normal text-gray-500">(optional)</span></label
 					>
 					<input
 						id={`${uid}-${profile.key}`}

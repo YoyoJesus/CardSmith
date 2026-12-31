@@ -19,7 +19,7 @@
 		<h3 id={`${uid}-identity`} class="editor-subheading">Identity</h3>
 		<div class="editor-grid">
 			<div class="editor-span">
-				<label for={`${uid}-full-name`} class="lbl">Full Name</label>
+				<label for={`${uid}-full-name`}>Full Name</label>
 				<input
 					id={`${uid}-full-name`}
 					value={data.name}
@@ -28,7 +28,7 @@
 				/>
 			</div>
 			<div>
-				<label for={`${uid}-job-title`} class="lbl">Job Title</label>
+				<label for={`${uid}-job-title`}>Job Title</label>
 				<input
 					id={`${uid}-job-title`}
 					value={data.title}
@@ -37,7 +37,7 @@
 				/>
 			</div>
 			<div>
-				<label for={`${uid}-company`} class="lbl">Company <span class="optional">(optional)</span></label>
+				<label for={`${uid}-company`}>Company <span class="font-normal text-gray-500">(optional)</span></label>
 				<input
 					id={`${uid}-company`}
 					value={data.company}
