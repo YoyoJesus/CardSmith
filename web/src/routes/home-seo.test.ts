@@ -42,6 +42,7 @@ describe("home page search metadata", () => {
     expect(body).toContain('id="how-it-works"');
     expect(body).toContain("without added bleed or crop marks");
     expect(body).toContain('href="https://www.toolsmith.online/"');
+    expect(body).toContain('href="/print-business-cards-at-home"');
   });
 
   it("allows crawling and lists the canonical URL in the advertised sitemap", () => {

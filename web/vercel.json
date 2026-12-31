@@ -2,6 +2,7 @@
   "buildCommand": "npm run copy-wasm && node scripts/compress-wasm.js && vite build",
   "outputDirectory": "build",
   "framework": "sveltekit",
+  "cleanUrls": true,
   "headers": [
     {
       "source": "/(.*)",

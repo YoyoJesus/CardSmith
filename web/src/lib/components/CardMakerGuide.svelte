@@ -62,8 +62,9 @@
 			</dl>
 		</div>
 
-		<a href="https://www.toolsmith.online/" class="rounded-sm font-medium text-blue-700 underline underline-offset-4">
-			More free tools
-		</a>
+		<nav aria-label="Related links" class="flex flex-wrap gap-x-6 gap-y-3 font-medium text-blue-700 underline-offset-4">
+			<a href="/print-business-cards-at-home" class="rounded-sm underline">Print business cards at home</a>
+			<a href="https://www.toolsmith.online/" class="rounded-sm underline">More free tools</a>
+		</nav>
 	</div>
 </section>
