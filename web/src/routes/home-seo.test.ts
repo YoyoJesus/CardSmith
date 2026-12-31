@@ -45,6 +45,16 @@ describe("home page search metadata", () => {
     expect(body).toContain('href="/print-business-cards-at-home"');
   });
 
+  it("renders the Info panel with its shared tab as the accessible label", () => {
+    const { body } = render(HomePage);
+    expect(body).toMatch(
+      /<button[^>]*role="tab"[^>]*id="editor-panel-info"[^>]*aria-selected="true"[^>]*aria-controls="editor-panel"/,
+    );
+    expect(body).toContain(
+      'id="editor-panel" role="tabpanel" aria-labelledby="editor-panel-info"',
+    );
+  });
+
   it("allows crawling and lists the canonical URL in the advertised sitemap", () => {
     const robots = readFileSync(
       new URL("../../static/robots.txt", import.meta.url),

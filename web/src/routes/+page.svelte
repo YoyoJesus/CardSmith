@@ -6,11 +6,8 @@
 	import { compileToSvg, compileToPdf, downloadPdf, initCompiler } from '#lib/pdf-compiler.ts';
 	import type { BusinessCardData } from '#lib/types.ts';
 	import { cardFilename, downloadBlob } from '#lib/download.ts';
-	import { footerStore } from '#lib/footer-store.ts';
-	import AppHeader from '#lib/components/AppHeader.svelte';
-	import AppFooter from '#lib/components/AppFooter.svelte';
+	import { AppFooter, AppHeader, SegmentedControl, TabBar, TwoPanelShell, createFooterStore, type EditorTab, type MenuGroup } from 'smithui';
 	import CardMakerGuide from '#lib/components/CardMakerGuide.svelte';
-	import TabBar from '#lib/components/TabBar.svelte';
 	import PreviewPanel from '#lib/components/PreviewPanel.svelte';
 	import InfoForm from '#lib/components/forms/InfoForm.svelte';
 	import ContactForm from '#lib/components/forms/ContactForm.svelte';
@@ -24,7 +21,9 @@
 	let compilerReady = $state(false);
 	let hydrated = $state(false);
 	let activeTab = $state('info');
-	let showCode = $state(false);
+	let view = $state<'preview' | 'code'>('preview');
+	let menuButton = $state<HTMLButtonElement>();
+	let resetCount = $state(0);
 	let compileRequest = 0;
 
 	let debounceTimer: ReturnType<typeof setTimeout>;
@@ -92,12 +91,32 @@
 		downloadBlob(new Blob([typstCode], { type: 'text/plain' }), cardFilename($cardStore.name, 'typ'));
 	}
 
-	const contentTabs = [
+	const footerStore = createFooterStore('cardSmithFooterHidden');
+
+	function toggleFooter() {
+		footerStore.toggle();
+		footerStore.saveToStorage();
+	}
+
+	function resetCard() {
+		cardStore.reset();
+		resetCount += 1;
+		scheduleCompile();
+	}
+
+	const menu: MenuGroup[] = $derived([
+		{ label: 'Other formats', items: [{ label: 'Download Typst', hint: 'The Typst source for this card', onSelect: saveTypst }] },
+		{ label: 'View', items: [{ label: $footerStore ? 'Show footer' : 'Hide footer', hint: 'Credits and project links', onSelect: toggleFooter }] },
+		{ label: 'Your data', items: [{ label: 'Reset card', hint: 'Clear every field saved in this tab', onSelect: resetCard, danger: true }] },
+	]);
+
+	const tabs: EditorTab[] = [
 		{ id: 'info', label: 'Info' },
 		{ id: 'contact', label: 'Contact' },
 		{ id: 'social', label: 'Social' },
+		{ id: 'style', label: 'Style', group: 'appearance' },
 	];
-	const appearanceTabs = [{ id: 'style', label: 'Style' }];
+	const views = [{ id: 'preview', label: 'Preview' }, { id: 'code', label: 'Code' }] as const;
 
 	const title = 'Free Business Card Maker | CardSmith';
 	const description =
@@ -139,58 +158,67 @@
 	<svelte:element this={"script"} type="application/ld+json">{JSON.stringify(application)}</svelte:element>
 </svelte:head>
 
-<!--
-	From lg up, the editor fills one viewport and its panels scroll independently. The guide follows below the editor.
-	Keep the prerendered controls inert until hydration so early typing is not lost.
--->
-<main>
-	<div class="flex min-h-screen flex-col bg-gray-100 lg:h-screen lg:overflow-hidden">
-		<AppHeader
-			bind:showCode
-			{hydrated}
-			{isDownloading}
-			{compilerReady}
-			onDownload={handleDownload}
-			onDownloadTypst={saveTypst}
-			onReset={() => {
-				cardStore.reset();
-				scheduleCompile();
-			}}
-		/>
+{#snippet header()}
+	<AppHeader
+		brand="CardSmith"
+		title="Free business card maker"
+		{menu}
+		bind:menuButton
+		inert={!hydrated}
+		primary={{
+			label: isDownloading ? 'Generating...' : 'Download PDF',
+			onSelect: handleDownload,
+			disabled: isDownloading || !compilerReady,
+		}}
+	>
+		{#snippet links()}<a href="#how-it-works">How it works</a>{/snippet}
+		{#snippet viewActions()}
+			<SegmentedControl label="Right panel view" options={views} bind:value={view} />
+		{/snippet}
+	</AppHeader>
+{/snippet}
 
-		<div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:min-h-0 lg:flex-1 lg:px-8" inert={!hydrated}>
-			<div class="grid grid-cols-1 gap-6 lg:h-full lg:min-h-0 lg:grid-cols-2">
-				<!-- Form Panel -->
-				<div class="max-h-[calc(100vh-10rem)] overflow-auto rounded-lg bg-white p-6 shadow lg:h-full lg:max-h-none">
-					<TabBar content={contentTabs} appearance={appearanceTabs} panelId="editor-panel" bind:activeTab />
-
-					<div id="editor-panel" role="tabpanel" aria-labelledby={`editor-tab-${activeTab}`}>
-						{#if activeTab === 'info'}
-							<InfoForm data={$cardStore} update={updateField} />
-						{:else if activeTab === 'contact'}
-							<ContactForm data={$cardStore} update={updateField} />
-						{:else if activeTab === 'social'}
-							<SocialForm data={$cardStore} update={updateField} />
-						{:else if activeTab === 'style'}
-							<StyleForm data={$cardStore} update={updateField} />
-						{/if}
-					</div>
-				</div>
-
-				<!-- Preview Panel -->
-				<PreviewPanel
-					{showCode}
-					{typstCode}
-					{svgPreview}
-					{isCompiling}
-					{compilerReady}
-					{compileError}
-					onRetry={initializeCompiler}
-				/>
-			</div>
-		</div>
-
-		<AppFooter />
+{#snippet left()}
+	<TabBar {tabs} panelId="editor-panel" bind:activeTab />
+	<div id="editor-panel" role="tabpanel" aria-labelledby={'editor-panel-' + activeTab}>
+		{#if activeTab === 'info'}
+			<InfoForm data={$cardStore} update={updateField} />
+		{:else if activeTab === 'contact'}
+			<ContactForm data={$cardStore} update={updateField} />
+		{:else if activeTab === 'social'}
+			<SocialForm data={$cardStore} update={updateField} />
+		{:else if activeTab === 'style'}
+			{#key resetCount}
+				<StyleForm data={$cardStore} update={updateField} />
+			{/key}
+		{/if}
 	</div>
-	<CardMakerGuide />
-</main>
+{/snippet}
+
+{#snippet preview()}
+	<PreviewPanel
+		showCode={view === 'code'}
+		{typstCode}
+		{svgPreview}
+		{isCompiling}
+		{compilerReady}
+		{compileError}
+		onRetry={initializeCompiler}
+	/>
+{/snippet}
+
+{#snippet footer()}
+	<AppFooter
+		hidden={$footerStore}
+		onHide={() => { toggleFooter(); menuButton?.focus(); }}
+		name="CardSmith"
+		version={__APP_VERSION__}
+		repoUrl="https://github.com/YoyoJesus/CardSmith"
+	>
+		<span>by <a href="https://asternberg.xyz" target="_blank" rel="noopener noreferrer">Austin Sternberg</a></span>
+		<span>Built with <a href="https://typst.app" target="_blank" rel="noopener noreferrer">Typst</a></span>
+	</AppFooter>
+{/snippet}
+
+<TwoPanelShell {header} {left} {preview} {footer} inert={!hydrated} />
+<CardMakerGuide />

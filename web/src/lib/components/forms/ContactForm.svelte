@@ -19,7 +19,7 @@
 		<h3 id={`${uid}-reach`} class="editor-subheading">Reach me</h3>
 		<div class="editor-grid">
 			<div>
-				<label for={`${uid}-email`} class="lbl">Email</label>
+				<label for={`${uid}-email`}>Email</label>
 				<input
 					id={`${uid}-email`}
 					type="email"
@@ -29,7 +29,7 @@
 				/>
 			</div>
 			<div>
-				<label for={`${uid}-phone`} class="lbl">Phone <span class="optional">(optional)</span></label>
+				<label for={`${uid}-phone`}>Phone <span class="font-normal text-gray-500">(optional)</span></label>
 				<input
 					id={`${uid}-phone`}
 					type="tel"
@@ -44,7 +44,7 @@
 		<h3 id={`${uid}-where`} class="editor-subheading">Web and location</h3>
 		<div class="editor-grid">
 			<div>
-				<label for={`${uid}-website`} class="lbl">Website <span class="optional">(optional)</span></label>
+				<label for={`${uid}-website`}>Website <span class="font-normal text-gray-500">(optional)</span></label>
 				<input
 					id={`${uid}-website`}
 					value={data.website}
@@ -53,7 +53,7 @@
 				/>
 			</div>
 			<div>
-				<label for={`${uid}-location`} class="lbl">Location <span class="optional">(optional)</span></label>
+				<label for={`${uid}-location`}>Location <span class="font-normal text-gray-500">(optional)</span></label>
 				<input
 					id={`${uid}-location`}
 					value={data.location}
