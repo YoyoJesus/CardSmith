@@ -1,9 +1,3 @@
 @import "tailwindcss";
 @import "smithui/styles.css";
 @source '../node_modules/smithui/dist/src';
-
-/* Keep text fields level with SmithUI's 42px swatches when the browser rounds fractional borders. */
-.editor-form
-  input:is(:not([type]), [type="text"], [type="email"], [type="tel"]) {
-  @apply min-h-10.5;
-}
