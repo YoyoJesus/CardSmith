@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { $typst, loadFonts } from "@myriaddreamin/typst.ts";
+import {
+  $typst,
+  createTypstCompiler,
+  loadFonts,
+} from "@myriaddreamin/typst.ts";
 import { CompileFormatEnum } from "@myriaddreamin/typst.ts/compiler";
 import { beforeAll, describe, expect, it } from "vitest";
 import {
@@ -9,6 +13,7 @@ import {
   type CardLayout,
   type CardSize,
 } from "./types";
+import { cardFonts } from "./pdf-compiler";
 import { generateTypstCode } from "./typst-generator";
 
 const require = createRequire(import.meta.url);
@@ -97,4 +102,46 @@ describe("generated Typst compiles", () => {
     expect(errors).toEqual([]);
     expect(result.result?.length).toBeGreaterThan(0);
   });
+});
+
+describe("filled card stays on one page", () => {
+  // The no-font compiler above lays text out without glyphs, so it cannot
+  // catch a layout spilling onto a second page. Use the real card fonts.
+  let fontCompiler: Awaited<ReturnType<typeof createTypstCompiler>>;
+
+  beforeAll(async () => {
+    fontCompiler = createTypstCompiler();
+    await fontCompiler.init({
+      getModule: () =>
+        readFileSync(
+          require.resolve("@myriaddreamin/typst-ts-web-compiler/pkg/typst_ts_web_compiler_bg.wasm"),
+        ),
+      beforeBuild: [
+        loadFonts(
+          cardFonts.map(
+            (path) => new Uint8Array(readFileSync(`static${path}`)),
+          ),
+          { assets: false },
+        ),
+      ],
+    });
+  }, 60_000);
+
+  it.each(layouts.flatMap((layout) => sizes.map((size) => ({ layout, size }))))(
+    "$layout / $size",
+    async ({ layout, size }) => {
+      fontCompiler.addSource(
+        "/main.typ",
+        generateTypstCode({ ...defaultData, ...filled, layout, size }),
+      );
+      const result = await fontCompiler.compile({
+        mainFilePath: "/main.typ",
+        format: CompileFormatEnum.pdf,
+        diagnostics: "full",
+      });
+      const pdf = Buffer.from(result.result ?? []).toString("latin1");
+      const pageCount = Number(pdf.match(/\/Count\s+(\d+)/)?.[1]);
+      expect(pageCount).toBe(1);
+    },
+  );
 });
